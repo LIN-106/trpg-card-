@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>异界人物工坊 · TRPG 角色形象与档案设计</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem">✦</div>
+      <div>
+        <div class="brand-title">异界人物工坊</div>
+        <div class="brand-sub">Aether Atelier · TRPG Character Archive</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="save-indicator" id="saveIndicator">● 已自动保存</span>
+      <button class="btn" id="btnOpenRoster" title="管理多个角色档案">📜 角色库 (<span id="rosterCount">1</span>)</button>
+      <button class="btn btn-primary" id="btnRandomize" title="随机生成一套异世界人设灵感">🎲 随机灵感</button>
+      <button class="btn" id="btnThemeToggle" title="切换暗金典籍 / 羊皮卷轴主题">🌗 切换主题</button>
+      <button class="btn" id="btnImportJson" title="从 JSON 文件导入角色或角色库">📥 导入</button>
+      <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <!-- 主工作台 -->
+  <main class="workspace">
+    <!-- 左侧：分模块编辑区 -->
+    <section class="editor-column">
+      <nav class="section-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="basic">🏷️ 基础档案</button>
+        <button class="tab-btn" data-tab="appearance">✨ 形象与外貌</button>
+        <button class="tab-btn" data-tab="persona">🎭 性格与内核</button>
+        <button class="tab-btn" data-tab="story">📖 背景与关系</button>
+      </nav>
+
+      <!-- Tab 1: 基础档案 -->
+      <div class="tab-panel active" id="tab-basic">
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 立绘与头像</div>
+            <span class="card-box-hint">本地读取，自动压缩保存至浏览器</span>
+          </div>
+          <div class="portrait-uploader">
+            <div class="portrait-thumb" id="portraitThumb" title="点击上传角色立绘">
+              <span id="portraitEmptyHint">点击或拖拽<br>上传立绘</span>
+              <img id="portraitPreviewImg" alt="立绘预览" hidden>
+            </div>
+            <div class="portrait-controls">
+              <div class="portrait-actions">
+                <button class="btn btn-primary btn-sm" id="btnUploadAvatar">🖼️ 上传立绘图片</button>
+                <button class="btn btn-danger btn-sm" id="btnClearAvatar">清空立绘</button>
+                <input type="file" id="avatarFileInput" accept="image/*" hidden>
+              </div>
+              <div class="field">
+                <label class="field-label">立绘取景焦点</label>
+                <div class="pill-group" id="avatarPosGroup">
+                  <button class="pill-btn active" data-pos="center top">偏上（适合全身/半身立绘）</button>
+                  <button class="pill-btn" data-pos="center center">居中</button>
+                  <button class="pill-btn" data-pos="center 22%">面部特写</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 身份与基本资料</div>
+            <span class="card-box-hint">无需填写数值，聚焦人设辨识度</span>
+          </div>
+          <div class="form-grid-2" style="margin-bottom: 14px;">
+            <div class="field">
+              <label class="field-label" for="inputName">角色姓名</label>
+              <input class="input" id="inputName" type="text" placeholder="例如：瑟琳娜·银槲">
+            </div>
+            <div class="field">
+              <label class="field-label" for="inputTitle">称号 / 别名</label>
+              <input class="input" id="inputTitle" type="text" placeholder="例如：苍月林的流放占星师">
+            </div>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom: 14px;">
+            <div class="field">
+              <label class="field-label" for="inputAge">年龄 / 表观年龄</label>
+              <input class="input" id="inputAge" type="text" placeholder="例如：118岁（外观20岁）">
+            </div>
+            <div class="field">
+              <label class="field-label" for="inputRole">身份 / 职业定位</label>
+              <input class="input" id="inputRole" type="text" placeholder="例如：流浪剑士 / 占星师">
+            </div>
+            <div class="field">
+              <label class="field-label" for="inputOrigin">出身地 / 所属势力</label>
+              <input class="input" id="inputOrigin" type="text" placeholder="例如：银月高塔 / 自由港">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">性别</label>
+            <div class="pill-group" id="genderGroup"></div>
+            <input class="input" id="inputCustomGender" type="text" placeholder="输入自定义性别设定..." style="margin-top: 8px; display: none;">
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="inputMotto">代表台词 / 口头禅 / 一句话印象</label>
+            <input class="input" id="inputMotto" type="text" placeholder="例如：“命运写在星轨里，但落笔的人永远是我们自己。”">
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 阵营倾向（九宫格）</div>
+            <button class="btn btn-sm" id="btnClearAlign">清除阵营</button>
+          </div>
+          <div class="alignment-grid" id="alignmentGrid"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 形象与外貌 -->
+      <div class="tab-panel" id="tab-appearance">
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 已选形象标签</div>
+            <button class="btn btn-sm" id="btnClearAppearanceTags">清空外观标签</button>
+          </div>
+          <div class="selected-summary" id="appearanceSelectedSummary"></div>
+
+          <div class="tag-category-grid" id="appearanceCatGrid"></div>
+
+          <div class="tag-drawer" id="appearanceTagDrawer">
+            <div class="tag-drawer-top">
+              <div class="tag-drawer-title" id="appearanceDrawerTitle">请选择上方分类</div>
+              <input class="input tag-search" id="appearanceTagSearch" type="text" placeholder="筛选标签...">
+            </div>
+            <div class="tag-pool" id="appearanceTagPool"></div>
+            <div class="custom-tag-bar">
+              <input class="input" id="appearanceCustomInput" type="text" placeholder="输入自定义标签后回车添加...">
+              <button class="btn btn-primary" id="btnAddAppearanceCustom">添加</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 补充外貌描写（可选）</div>
+            <span class="card-box-hint">会与上方标签共同呈现在角色档案卡中</span>
+          </div>
+          <div class="field">
+            <textarea class="textarea" id="inputAppearanceExtra" placeholder="补充身高体重、标志性动作、穿衣细节、伤痕来历或魔力散发时的视觉表现..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 性格与内核 -->
+      <div class="tab-panel" id="tab-persona">
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 性格、喜好与厌恶标签</div>
+            <button class="btn btn-sm" id="btnClearPersonaTags">清空性格标签</button>
+          </div>
+          <div class="selected-summary" id="personaSelectedSummary"></div>
+
+          <div class="tag-category-grid" id="personaCatGrid"></div>
+
+          <div class="tag-drawer" id="personaTagDrawer">
+            <div class="tag-drawer-top">
+              <div class="tag-drawer-title" id="personaDrawerTitle">性格特质</div>
+              <input class="input tag-search" id="personaTagSearch" type="text" placeholder="筛选标签...">
+            </div>
+            <div class="tag-pool" id="personaTagPool"></div>
+            <div class="custom-tag-bar">
+              <input class="input" id="personaCustomInput" type="text" placeholder="输入自定义性格/喜好/厌恶标签...">
+              <button class="btn btn-primary" id="btnAddPersonaCustom">添加</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 跑团 RP 内核</div>
+            <span class="card-box-hint">帮助你在跑团中快速进入角色状态</span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputIdeal">核心信念 / 行动目标</label>
+            <input class="input" id="inputIdeal" type="text" placeholder="角色最想达成什么？遵循什么原则？">
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputBond">重要羁绊（在意的人、物或誓言）</label>
+            <input class="input" id="inputBond" type="text" placeholder="是什么让角色愿意冒险或软化？">
+          </div>
+          <div class="field">
+            <label class="field-label" for="inputSecret">隐藏的弱点 / 不可告人的秘密</label>
+            <textarea class="textarea" id="inputSecret" style="min-height: 76px;" placeholder="适合悄悄发给 DM/KP 埋设剧情钩子..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: 背景与关系 -->
+      <div class="tab-panel" id="tab-story">
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 背景经历</div>
+            <span class="card-box-hint">人物从何而来，为何踏上旅途</span>
+          </div>
+          <div class="field">
+            <textarea class="textarea" id="inputBackstory" style="min-height: 130px;" placeholder="书写角色的过往经历、转折事件或加入冒险小队的契机..."></textarea>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 标志性随身物品 / 装备</div>
+            <button class="btn btn-primary btn-sm" id="btnAddItem">+ 添加物品</button>
+          </div>
+          <div class="dynamic-list" id="itemsList"></div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 人物关系网</div>
+            <button class="btn btn-primary btn-sm" id="btnAddRelation">+ 添加关系人</button>
+          </div>
+          <div class="dynamic-list" id="relationsList"></div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-box-header">
+            <div class="card-box-title">✦ 给 DM / KP 的备注</div>
+            <span class="card-box-hint">跑团定位、RP 偏好、可接受的剧情走向等</span>
+          </div>
+          <div class="field">
+            <textarea class="textarea" id="inputNotes" style="min-height: 80px;" placeholder="例如：偏向推理与交涉，欢迎发刀但希望保留成长线..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧：实时异世界角色档案卡 + 导出栏 -->
+    <aside class="preview-column">
+      <div class="dossier-card" id="dossierCard">
+        <div class="dossier-hero">
+          <div class="dossier-avatar" id="previewAvatar">
+            <div class="dossier-avatar-placeholder">✦</div>
+            <div class="dossier-avatar-sub">未上传立绘</div>
+          </div>
+          <div class="dossier-identity">
+            <div class="dossier-title-tag" id="previewTitleTag">异界旅人</div>
+            <h1 class="dossier-name" id="previewName">未命名角色</h1>
+            <div class="dossier-meta" id="previewMeta"></div>
+            <div class="dossier-motto" id="previewMotto" hidden></div>
+          </div>
+        </div>
+
+        <div class="dossier-body" id="previewBody"></div>
+      </div>
+
+      <div class="export-bar">
+        <button class="btn btn-primary" id="btnExportPng">🖼️ 导出高清人物卡 PNG</button>
+        <button class="btn" id="btnCopyText">📋 复制群聊纯文本</button>
+        <button class="btn" id="btnCopyMarkdown">📝 复制 Markdown / AI 设定</button>
+        <button class="btn" id="btnExportJson">💾 导出当前角色 JSON</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 角色库侧边抽屉 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="roster-drawer" id="rosterDrawer">
+    <div class="drawer-header">
+      <h2>📜 角色档案馆</h2>
+      <button class="btn btn-sm" id="btnCloseRoster">✕</button>
+    </div>
+    <div class="drawer-actions">
+      <button class="btn btn-primary btn-sm" id="btnNewChar" style="flex: 1;">+ 新建空白角色</button>
+      <button class="btn btn-sm" id="btnExportAllJson" title="备份全部角色">打包导出</button>
+    </div>
+    <div class="roster-list" id="rosterList"></div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/card-export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
