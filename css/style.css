@@ -54,10 +54,12 @@ body.theme-parchment {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
   min-height: 100%;
+  overflow-x: hidden;
 }
 
 body {
@@ -1100,46 +1102,335 @@ body.theme-parchment .topbar {
   transform: translateX(-50%) translateY(0);
 }
 
-/* 响应式 */
-@media (max-width: 1024px) {
+.tab-short {
+  display: none;
+}
+
+/* 移动端底部导航（桌面端隐藏） */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* ================= 响应式（平板 & 手机深度适配） ================= */
+@media (max-width: 960px) {
+  body {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
   .workspace {
     grid-template-columns: 1fr;
-    padding: 16px;
+    padding: 14px 14px 24px;
+    gap: 16px;
   }
+
+  /* 移动端在「编辑」与「预览档案卡」之间整屏切换，告别疯狂上下翻 */
+  body:not(.mobile-view-preview) .preview-column {
+    display: none;
+  }
+
+  body.mobile-view-preview .editor-column {
+    display: none;
+  }
+
   .preview-column {
     position: static;
   }
+
   .dossier-body {
     max-height: none;
+  }
+
+  .mobile-bottom-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr 0.9fr;
+    gap: 8px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: rgba(24, 19, 14, 0.94);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  body.theme-parchment .mobile-bottom-nav {
+    background: rgba(248, 242, 230, 0.96);
+    box-shadow: 0 -6px 20px rgba(84, 62, 32, 0.12);
+  }
+
+  .mobile-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 7px 6px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .mobile-nav-btn .mnav-ico {
+    font-size: 16px;
+    line-height: 1.1;
+  }
+
+  .mobile-nav-btn.active {
+    background: var(--bg-chip);
+    border-color: var(--border-strong);
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  .mobile-nav-btn.mnav-accent {
+    background: linear-gradient(135deg, rgba(217, 176, 84, 0.22), rgba(217, 176, 84, 0.08));
+    border-color: var(--border-strong);
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  .toast {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    max-width: 88vw;
+    text-align: center;
   }
 }
 
 @media (max-width: 640px) {
   .topbar {
-    padding: 10px 14px;
+    padding: 10px 12px;
+    gap: 8px;
   }
-  .brand-sub {
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-emblem {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+    border-radius: 8px;
+  }
+
+  .brand-title {
+    font-size: 15.5px;
+    letter-spacing: 1px;
+  }
+
+  .brand-sub,
+  .save-indicator {
     display: none;
   }
+
+  .topbar-actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .topbar-actions .btn {
+    padding: 6px 9px;
+    font-size: 12.5px;
+  }
+
+  .topbar-actions .btn-text {
+    display: none;
+  }
+
+  /* 4 个编辑 Tab 一屏等宽呈现，不用横滑 */
+  .section-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 5px;
+    overflow-x: visible;
+  }
+
+  .tab-btn {
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+
+  .tab-ico {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .tab-label {
+    display: none;
+  }
+
+  .tab-short {
+    display: inline;
+  }
+
+  .card-box {
+    padding: 15px 14px;
+    border-radius: 14px;
+  }
+
+  .card-box-header {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card-box-title {
+    font-size: 15px;
+  }
+
+  /* 防止 iOS / 微信浏览器点击输入框自动放大页面 */
+  .input, .textarea, .select {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+
   .form-grid-2, .form-grid-3 {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
+
   .portrait-uploader {
     grid-template-columns: 1fr;
     justify-items: center;
+    gap: 12px;
   }
-  .dossier-hero {
-    grid-template-columns: 92px 1fr;
-    padding: 16px;
+
+  .portrait-thumb {
+    width: 112px;
+    height: 142px;
   }
-  .dossier-avatar {
-    width: 92px;
-    height: 120px;
+
+  .portrait-controls {
+    width: 100%;
+    align-items: center;
   }
+
+  .portrait-actions {
+    justify-content: center;
+  }
+
+  .portrait-controls .field {
+    width: 100%;
+  }
+
+  .portrait-controls .pill-group {
+    justify-content: center;
+  }
+
+  /* 阵营九宫格紧凑适配 */
+  .alignment-grid {
+    gap: 6px;
+  }
+
+  .align-btn {
+    padding: 8px 4px;
+  }
+
+  .align-btn strong {
+    font-size: 12px;
+  }
+
+  .align-btn span {
+    font-size: 10px;
+  }
+
+  /* 标签分类 3 列网格 + 搜索框全宽 */
+  .tag-category-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .cat-btn {
+    padding: 10px 6px;
+    font-size: 12.5px;
+  }
+
+  .tag-drawer {
+    padding: 12px;
+  }
+
+  .tag-drawer-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .tag-search {
+    width: 100%;
+    font-size: 15px;
+    padding: 8px 10px;
+  }
+
+  .tag-pool {
+    max-height: 250px;
+    gap: 7px;
+  }
+
+  .tag-item {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .custom-tag-bar {
+    gap: 6px;
+  }
+
   .dynamic-row, .dynamic-row.rel-row {
     grid-template-columns: 1fr;
+    gap: 7px;
   }
+
+  /* 预览卡片移动端精修 */
+  .dossier-card {
+    border-radius: 14px;
+  }
+
+  .dossier-hero {
+    grid-template-columns: 90px 1fr;
+    gap: 12px;
+    padding: 16px 14px 14px;
+  }
+
+  .dossier-avatar {
+    width: 90px;
+    height: 118px;
+  }
+
+  .dossier-name {
+    font-size: 20px;
+  }
+
+  .dossier-body {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .dossier-kv {
+    grid-template-columns: 66px 1fr;
+    font-size: 12.5px;
+  }
+
   .export-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .export-bar .btn {
+    font-size: 12.5px;
+    padding: 10px 8px;
   }
 }

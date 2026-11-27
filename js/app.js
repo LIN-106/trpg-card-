@@ -906,6 +906,28 @@
       if (e.target.files[0]) handleImportJson(e.target.files[0]);
       jsonInput.value = '';
     });
+
+    // 移动端底部视图切换栏
+    document.querySelectorAll('.mobile-nav-btn[data-mobile-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const view = btn.dataset.mobileView;
+        document.body.classList.toggle('mobile-view-preview', view === 'preview');
+        document.querySelectorAll('.mobile-nav-btn[data-mobile-view]').forEach(b => {
+          b.classList.toggle('active', b.dataset.mobileView === view);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    const btnMobileQuickPng = document.getElementById('btnMobileQuickPng');
+    if (btnMobileQuickPng) {
+      btnMobileQuickPng.addEventListener('click', async () => {
+        showToast('正在绘制高清人物卡...');
+        const isParchment = document.body.classList.contains('theme-parchment');
+        await EXPORT.exportPngCard(activeChar(), isParchment);
+        showToast('🖼️ 高清人物卡 PNG 已生成并下载');
+      });
+    }
   }
 
   // ==================== 启动 ====================
