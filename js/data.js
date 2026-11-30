@@ -81,7 +81,7 @@ window.ATELIER_DATA = {
       ]
     },
     features: {
-      label: '显著特征与印记',
+      label: '特征与印记',
       section: 'appearance',
       hint: '最容易被记住的记忆点',
       tags: [

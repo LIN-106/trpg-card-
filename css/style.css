@@ -1078,6 +1078,321 @@ body.theme-parchment .topbar {
   gap: 4px;
 }
 
+/* 高清人物卡预览弹窗 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.png-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.png-modal-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.png-modal-title {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 1px;
+}
+
+.png-modal-tip {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+.png-modal-tip strong {
+  color: var(--gold-bright);
+}
+
+.png-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+
+.png-modal-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  user-select: auto;
+  -webkit-touch-callout: default;
+}
+
+.png-modal-footer {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.png-modal-footer .btn-primary {
+  flex: 1;
+}
+
+/* 通用确认弹窗与使用指引弹窗 */
+.dialog-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalPop 0.22s ease;
+}
+
+.guide-modal {
+  max-width: 520px;
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.dialog-body {
+  padding: 16px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dialog-desc {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+.dialog-desc strong {
+  color: var(--gold-bright);
+}
+
+.dialog-choice-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dialog-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  text-align: left;
+  white-space: normal;
+  border-radius: var(--radius-md);
+}
+
+.dialog-choice-btn .choice-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dialog-choice-btn .choice-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* 首次使用指引步骤 */
+.guide-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guide-step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+}
+
+.guide-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg-chip);
+  border: 1px solid var(--border-strong);
+  color: var(--gold-bright);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guide-step strong {
+  display: block;
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.guide-step p {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.guide-step p strong {
+  display: inline;
+  font-size: inherit;
+  color: var(--gold-bright);
+}
+
+/* 骰子掷骰动态浮层 */
+.dice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(12, 9, 6, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.dice-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dice-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 30px 34px;
+  border-radius: 20px;
+  background: var(--bg-panel);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 0 42px rgba(217, 176, 84, 0.28), var(--shadow-lg);
+  min-width: 260px;
+  max-width: 86vw;
+  text-align: center;
+}
+
+.dice-ring {
+  position: absolute;
+  top: 22px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 2px dashed rgba(217, 176, 84, 0.55);
+  animation: diceRingSpin 1.4s linear infinite;
+  pointer-events: none;
+}
+
+.dice-orb {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(217, 176, 84, 0.28), rgba(217, 176, 84, 0.06));
+  border: 1.5px solid var(--gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  box-shadow: 0 0 24px rgba(217, 176, 84, 0.35);
+  animation: diceTumble 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+}
+
+.dice-overlay.settled .dice-orb {
+  animation: diceSettle 0.32s ease forwards;
+}
+
+@keyframes diceRingSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes diceTumble {
+  0%   { transform: rotate(0deg) scale(1) translateY(0); }
+  25%  { transform: rotate(95deg) scale(1.12) translateY(-10px); }
+  50%  { transform: rotate(190deg) scale(0.96) translateY(2px); }
+  75%  { transform: rotate(280deg) scale(1.1) translateY(-6px); }
+  100% { transform: rotate(360deg) scale(1) translateY(0); }
+}
+
+@keyframes diceSettle {
+  0%   { transform: scale(1.22); box-shadow: 0 0 36px rgba(242, 207, 126, 0.8); }
+  100% { transform: scale(1); box-shadow: 0 0 18px rgba(217, 176, 84, 0.4); }
+}
+
+.dice-status {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  letter-spacing: 2px;
+}
+
+.dice-ticker {
+  font-size: 13px;
+  color: var(--text-primary);
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: var(--bg-chip);
+  border: 1px solid var(--border-subtle);
+  min-width: 190px;
+}
+
 /* Toast 提示 */
 .toast {
   position: fixed;
@@ -1212,34 +1527,38 @@ body.theme-parchment .topbar {
   }
 
   .brand {
-    gap: 8px;
+    gap: 7px;
+    flex-shrink: 0;
   }
 
   .brand-emblem {
-    width: 30px;
-    height: 30px;
-    font-size: 15px;
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
     border-radius: 8px;
+    flex-shrink: 0;
   }
 
   .brand-title {
-    font-size: 15.5px;
-    letter-spacing: 1px;
+    font-size: 14.5px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
   }
 
   .brand-sub,
-  .save-indicator {
+  .save-indicator,
+  .btn-guide-desktop {
     display: none;
   }
 
   .topbar-actions {
-    gap: 6px;
+    gap: 5px;
     flex-wrap: nowrap;
   }
 
   .topbar-actions .btn {
-    padding: 6px 9px;
-    font-size: 12.5px;
+    padding: 6px 8px;
+    font-size: 12px;
   }
 
   .topbar-actions .btn-text {
@@ -1347,15 +1666,41 @@ body.theme-parchment .topbar {
     font-size: 10px;
   }
 
+  /* 已选标签区限高滚动，避免把下方标签池挤出屏幕 */
+  .selected-summary {
+    max-height: 112px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 5px;
+    padding: 8px;
+    margin-bottom: 12px;
+  }
+
+  .chip {
+    font-size: 11.5px;
+    padding: 3px 8px;
+  }
+
   /* 标签分类 3 列网格 + 搜索框全宽 */
   .tag-category-grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
+    gap: 8px;
+    padding: 4px 4px 0 0;
   }
 
   .cat-btn {
-    padding: 10px 6px;
-    font-size: 12.5px;
+    padding: 10px 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: visible;
+  }
+
+  .cat-badge {
+    top: -5px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    font-size: 10px;
   }
 
   .tag-drawer {

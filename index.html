@@ -23,6 +23,7 @@
       <button class="btn btn-primary" id="btnRandomize" title="随机生成一套异世界人设灵感">🎲 <span class="btn-text">随机灵感</span></button>
       <button class="btn" id="btnThemeToggle" title="切换暗金典籍 / 羊皮卷轴主题">🌗 <span class="btn-text">切换主题</span></button>
       <button class="btn" id="btnImportJson" title="从 JSON 文件导入角色或角色库">📥 <span class="btn-text">导入</span></button>
+      <button class="btn btn-guide-desktop" id="btnShowGuide" title="查看使用指引">❔ <span class="btn-text">指引</span></button>
       <input type="file" id="jsonFileInput" accept=".json,application/json" hidden>
     </div>
   </header>
@@ -277,6 +278,7 @@
     <div class="drawer-actions">
       <button class="btn btn-primary btn-sm" id="btnNewChar" style="flex: 1;">+ 新建空白角色</button>
       <button class="btn btn-sm" id="btnExportAllJson" title="备份全部角色">打包导出</button>
+      <button class="btn btn-sm" id="btnShowGuideMobile" title="查看使用指引">❔ 指引</button>
     </div>
     <div class="roster-list" id="rosterList"></div>
   </aside>
@@ -296,6 +298,114 @@
       <span>存人物卡</span>
     </button>
   </nav>
+
+  <!-- 高清人物卡图片预览弹窗（彻底解决手机浏览器下载黑屏） -->
+  <div class="modal-backdrop" id="pngModalBackdrop">
+    <div class="png-modal" role="dialog" aria-modal="true" aria-labelledby="pngModalTitle">
+      <div class="png-modal-header">
+        <div>
+          <div class="png-modal-title" id="pngModalTitle">✦ 高清人物档案卡</div>
+          <div class="png-modal-tip">📱 手机端直接<strong>长按下方图片</strong>即可保存到相册或转发好友</div>
+        </div>
+        <button class="btn btn-sm" id="btnClosePngModal">✕</button>
+      </div>
+      <div class="png-modal-body">
+        <img id="pngModalImg" alt="高清人物档案卡">
+      </div>
+      <div class="png-modal-footer">
+        <button class="btn btn-primary" id="btnDownloadPngDirect">⬇️ 下载 PNG 文件</button>
+        <button class="btn" id="btnSharePngNative" style="display:none;">📤 分享图片</button>
+        <button class="btn" id="btnClosePngModalBottom">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 随机灵感二次确认弹窗 -->
+  <div class="modal-backdrop" id="randomModalBackdrop">
+    <div class="dialog-modal" role="dialog" aria-modal="true" aria-labelledby="randomModalTitle">
+      <div class="png-modal-header">
+        <div>
+          <div class="png-modal-title" id="randomModalTitle">🎲 掷出命运骰子？</div>
+          <div class="png-modal-tip">将随机生成姓名、称号、阵营与全套形象性格标签</div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseRandomModal">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">为避免误覆盖你已经写好的设定，请选择随机方式（覆盖当前角色时，你的<strong>立绘、背景故事、物品与关系</strong>会被保留）：</p>
+        <div class="dialog-choice-stack">
+          <button class="btn btn-primary dialog-choice-btn" id="btnConfirmRandomOverwrite">
+            <span class="choice-title">🎲 覆盖当前角色（保留立绘与背景）</span>
+            <span class="choice-sub">直接重摇当前卡的姓名、阵营与外观性格标签</span>
+          </button>
+          <button class="btn dialog-choice-btn" id="btnConfirmRandomNew">
+            <span class="choice-title">✨ 新建一个随机角色</span>
+            <span class="choice-sub">不影响当前角色，在角色库里新增一张新卡</span>
+          </button>
+        </div>
+      </div>
+      <div class="png-modal-footer">
+        <button class="btn" id="btnCancelRandomModal">先不摇了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 骰子掷骰动态效果浮层 -->
+  <div class="dice-overlay" id="diceOverlay" aria-hidden="true">
+    <div class="dice-stage">
+      <div class="dice-ring"></div>
+      <div class="dice-orb" id="diceOrb">🎲</div>
+      <div class="dice-status">命运之骰滚动中...</div>
+      <div class="dice-ticker" id="diceTicker">正在抽取种族与身世...</div>
+    </div>
+  </div>
+
+  <!-- 首次打开使用指引弹窗 -->
+  <div class="modal-backdrop" id="guideModalBackdrop">
+    <div class="dialog-modal guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+      <div class="png-modal-header">
+        <div>
+          <div class="png-modal-title" id="guideModalTitle">✦ 欢迎来到异界人物工坊</div>
+          <div class="png-modal-tip">专为跑团 PL 打造的纯前端角色形象与档案设计站</div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseGuideTop">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="guide-steps">
+          <div class="guide-step">
+            <div class="guide-step-num">1</div>
+            <div>
+              <strong>分步捏出角色形象</strong>
+              <p>依次填写「基础、形象、性格、背景」，支持上传本地立绘、挑选九宫格阵营，以及自由组合或自定义标签。</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">2</div>
+            <div>
+              <strong>没灵感就掷骰子 🎲</strong>
+              <p>点顶部「🎲」可一键摇出整套异世界人设组合，支持「新建随机角色」绝不覆盖旧卡。</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">3</div>
+            <div>
+              <strong>一键发卡给 DM / KP</strong>
+              <p>电脑端右侧实时预览，手机端切到底部「📜 预览档案卡」；支持导出<strong>高清 PNG 人物卡</strong>（手机长按即可存相册）、群聊纯文本与 Markdown。</p>
+            </div>
+          </div>
+          <div class="guide-step">
+            <div class="guide-step-num">4</div>
+            <div>
+              <strong>自动保存在本地浏览器</strong>
+              <p>所有改动实时保存，点顶部「📜 角色库」可管理多个角色，也能导出 JSON 文件换设备或分享给团友。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="png-modal-footer">
+        <button class="btn btn-primary" id="btnStartCreating">✦ 开始创建我的角色</button>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast"></div>
 

@@ -2,6 +2,7 @@
 (function () {
   const STORAGE_KEY = 'aether_atelier_roster_v1';
   const THEME_KEY = 'aether_atelier_theme_v1';
+  const GUIDE_SEEN_KEY = 'aether_atelier_guide_seen_v1';
   const DATA = window.ATELIER_DATA;
   const EXPORT = window.ATELIER_EXPORT;
 
@@ -72,14 +73,31 @@
     document.getElementById('rosterCount').textContent = state.roster.length;
   }
 
+  function normalizeCharacter(c) {
+    const merged = Object.assign(createEmptyCharacter(), c || {});
+    const normalizedTags = {};
+    if (merged.tags && typeof merged.tags === 'object') {
+      Object.keys(merged.tags).forEach(k => {
+        const v = merged.tags[k];
+        if (Array.isArray(v)) normalizedTags[k] = v.filter(Boolean);
+        else if (typeof v === 'string' && v.trim()) normalizedTags[k] = [v.trim()];
+        else normalizedTags[k] = [];
+      });
+    }
+    merged.tags = normalizedTags;
+    if (!Array.isArray(merged.items)) merged.items = [];
+    if (!Array.isArray(merged.relations)) merged.relations = [];
+    return merged;
+  }
+
   function loadRoster() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.roster) && parsed.roster.length > 0) {
-          state.roster = parsed.roster;
-          state.activeId = parsed.activeId || parsed.roster[0].id;
+          state.roster = parsed.roster.map(normalizeCharacter);
+          state.activeId = parsed.activeId || state.roster[0].id;
           return;
         }
       }
@@ -87,7 +105,7 @@
       // ignore corrupted storage
     }
     // 首次访问载入一个精美示例角色，让用户直观感受效果
-    const sample = Object.assign(createEmptyCharacter(), JSON.parse(JSON.stringify(DATA.sampleCharacters[0])));
+    const sample = normalizeCharacter(JSON.parse(JSON.stringify(DATA.sampleCharacters[0])));
     state.roster = [sample];
     state.activeId = sample.id;
     saveRoster();
@@ -635,8 +653,7 @@
     return count === 1 ? res[0] : res;
   }
 
-  function randomizeCharacter() {
-    const char = activeChar();
+  function applyRandomToCharacter(char) {
     char.name = pick(DATA.randomNames);
     char.title = pick(DATA.randomTitles);
     char.age = (16 + Math.floor(Math.random() * 140)) + '岁';
@@ -657,11 +674,85 @@
       vibe: [pick(DATA.tagGroups.vibe.tags)],
       personality: pick(DATA.tagGroups.personality.tags, 3),
       likes: pick(DATA.tagGroups.likes.tags, 2),
-      dislikes: pick(DATA.tagGroups.dislikes.tags, 1)
+      dislikes: [pick(DATA.tagGroups.dislikes.tags)]
     };
-    saveRoster();
-    syncFormFromActive();
-    showToast('🎲 已摇出一套新的异世界人设灵感！');
+  }
+
+  function openRandomModal(open) {
+    const el = document.getElementById('randomModalBackdrop');
+    if (el) el.classList.toggle('open', open);
+  }
+
+  let isRollingDice = false;
+  function runDiceRollAndRandomize(createNew) {
+    if (isRollingDice) return;
+    isRollingDice = true;
+    openRandomModal(false);
+
+    const overlay = document.getElementById('diceOverlay');
+    const ticker = document.getElementById('diceTicker');
+    const statusEl = overlay.querySelector('.dice-status');
+    const orbEl = document.getElementById('diceOrb');
+    const diceFaces = ['🎲', '✦', '⚔️', '🔮', '🌙', '🎲'];
+
+    overlay.classList.remove('settled');
+    overlay.classList.add('active');
+    statusEl.textContent = '命运之骰滚动中...';
+
+    let step = 0;
+    const interval = setInterval(() => {
+      step++;
+      const rRace = pick(DATA.tagGroups.race.tags);
+      const rRole = pick(DATA.randomRoles);
+      const rPers = pick(DATA.tagGroups.personality.tags);
+      ticker.textContent = `${rRace} · ${rRole} · ${rPers}`;
+      orbEl.textContent = diceFaces[step % diceFaces.length];
+    }, 95);
+
+    setTimeout(() => {
+      clearInterval(interval);
+
+      let targetChar;
+      if (createNew) {
+        targetChar = createEmptyCharacter();
+        state.roster.unshift(targetChar);
+        state.activeId = targetChar.id;
+      } else {
+        targetChar = activeChar();
+      }
+      applyRandomToCharacter(targetChar);
+      saveRoster();
+      syncFormFromActive();
+
+      orbEl.textContent = '✦';
+      statusEl.textContent = `命运定格 · ${targetChar.name}`;
+      ticker.textContent = `${(targetChar.tags.race || []).join('')} · ${targetChar.role}`;
+      overlay.classList.add('settled');
+
+      setTimeout(() => {
+        overlay.classList.remove('active', 'settled');
+        orbEl.textContent = '🎲';
+        isRollingDice = false;
+        showToast(createNew ? '✨ 已新建一套随机异世界人设！' : '🎲 已为当前角色摇出新灵感！');
+      }, 480);
+    }, 760);
+  }
+
+  // ==================== 首次访问使用指引 ====================
+  function openGuideModal(open) {
+    const el = document.getElementById('guideModalBackdrop');
+    if (el) el.classList.toggle('open', open);
+    if (!open) {
+      try { localStorage.setItem(GUIDE_SEEN_KEY, '1'); } catch (e) {}
+    }
+  }
+
+  function checkFirstVisitGuide() {
+    try {
+      if (!localStorage.getItem(GUIDE_SEEN_KEY)) {
+        setTimeout(() => openGuideModal(true), 280);
+      }
+    } catch (e) {}
   }
 
   // ==================== 剪贴板与 JSON 导入导出 ====================
@@ -705,7 +796,7 @@
         let count = 0;
         list.forEach(item => {
           if (!item || typeof item !== 'object') return;
-          const merged = Object.assign(createEmptyCharacter(), item, { id: uid(), updatedAt: Date.now() });
+          const merged = normalizeCharacter(Object.assign({}, item, { id: uid(), updatedAt: Date.now() }));
           state.roster.unshift(merged);
           count++;
         });
@@ -722,6 +813,71 @@
       }
     };
     reader.readAsText(file);
+  }
+
+  let lastPngExport = null;
+
+  function openPngModal(open) {
+    const backdrop = document.getElementById('pngModalBackdrop');
+    if (backdrop) backdrop.classList.toggle('open', open);
+    if (!open && lastPngExport && lastPngExport.objectUrl) {
+      URL.revokeObjectURL(lastPngExport.objectUrl);
+      lastPngExport.objectUrl = null;
+    }
+  }
+
+  function triggerBlobDownload(blob, filename, fallbackDataUrl) {
+    const a = document.createElement('a');
+    a.download = filename;
+    if (blob) {
+      const url = URL.createObjectURL(blob);
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } else {
+      a.href = fallbackDataUrl;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  }
+
+  async function handleExportPng() {
+    showToast('正在绘制高清人物卡...');
+    try {
+      const isParchment = document.body.classList.contains('theme-parchment');
+      const result = await EXPORT.exportPngCard(activeChar(), isParchment);
+      if (lastPngExport && lastPngExport.objectUrl) {
+        URL.revokeObjectURL(lastPngExport.objectUrl);
+      }
+      const objectUrl = result.blob ? URL.createObjectURL(result.blob) : null;
+      lastPngExport = { ...result, objectUrl };
+
+      // 优先展示高清成品图弹窗（手机端长按即可 100% 保存到相册，绝不黑屏）
+      const imgEl = document.getElementById('pngModalImg');
+      imgEl.src = result.dataUrl;
+
+      const shareBtn = document.getElementById('btnSharePngNative');
+      const canNativeShare = !!(navigator.canShare && result.blob && navigator.canShare({
+        files: [new File([result.blob], result.filename, { type: 'image/png' })]
+      }));
+      shareBtn.style.display = canNativeShare ? 'inline-flex' : 'none';
+
+      openPngModal(true);
+
+      // 桌面端顺手自动触发一次文件下载；手机端避免 QQ/微信浏览器跳黑屏查看器，由用户长按或点按钮下载
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile|MQQBrowser|MicroMessenger/i.test(navigator.userAgent);
+      if (!isMobile) {
+        triggerBlobDownload(result.blob, result.filename, result.dataUrl);
+        showToast('🖼️ 高清人物卡已生成并下载');
+      } else {
+        showToast('🖼️ 已生成！长按图片即可保存到相册');
+      }
+    } catch (err) {
+      showToast('人物卡绘制失败，请检查立绘图片格式');
+    }
   }
 
   // ==================== 工具函数 ====================
@@ -874,8 +1030,31 @@
       showToast('已创建新的空白角色档案');
     });
 
-    // 随机灵感
-    document.getElementById('btnRandomize').addEventListener('click', randomizeCharacter);
+    // 随机灵感（二次确认 + 骰子滚动动画）
+    document.getElementById('btnRandomize').addEventListener('click', () => openRandomModal(true));
+    document.getElementById('btnCloseRandomModal').addEventListener('click', () => openRandomModal(false));
+    document.getElementById('btnCancelRandomModal').addEventListener('click', () => openRandomModal(false));
+    document.getElementById('randomModalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'randomModalBackdrop') openRandomModal(false);
+    });
+    document.getElementById('btnConfirmRandomOverwrite').addEventListener('click', () => runDiceRollAndRandomize(false));
+    document.getElementById('btnConfirmRandomNew').addEventListener('click', () => runDiceRollAndRandomize(true));
+
+    // 使用指引弹窗
+    const btnShowGuide = document.getElementById('btnShowGuide');
+    if (btnShowGuide) btnShowGuide.addEventListener('click', () => openGuideModal(true));
+    const btnShowGuideMobile = document.getElementById('btnShowGuideMobile');
+    if (btnShowGuideMobile) {
+      btnShowGuideMobile.addEventListener('click', () => {
+        openRoster(false);
+        openGuideModal(true);
+      });
+    }
+    document.getElementById('btnCloseGuideTop').addEventListener('click', () => openGuideModal(false));
+    document.getElementById('btnStartCreating').addEventListener('click', () => openGuideModal(false));
+    document.getElementById('guideModalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'guideModalBackdrop') openGuideModal(false);
+    });
 
     // 导出与导入
     document.getElementById('btnCopyText').addEventListener('click', () => {
@@ -884,11 +1063,25 @@
     document.getElementById('btnCopyMarkdown').addEventListener('click', () => {
       copyText(EXPORT.formatMarkdown(activeChar()), '📝 已复制 Markdown 设定格式');
     });
-    document.getElementById('btnExportPng').addEventListener('click', async () => {
-      showToast('正在绘制高清人物卡...');
-      const isParchment = document.body.classList.contains('theme-parchment');
-      await EXPORT.exportPngCard(activeChar(), isParchment);
-      showToast('🖼️ 高清人物卡 PNG 已生成并下载');
+    document.getElementById('btnExportPng').addEventListener('click', handleExportPng);
+    document.getElementById('btnClosePngModal').addEventListener('click', () => openPngModal(false));
+    document.getElementById('btnClosePngModalBottom').addEventListener('click', () => openPngModal(false));
+    document.getElementById('pngModalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'pngModalBackdrop') openPngModal(false);
+    });
+    document.getElementById('btnDownloadPngDirect').addEventListener('click', () => {
+      if (!lastPngExport) return;
+      triggerBlobDownload(lastPngExport.blob, lastPngExport.filename, lastPngExport.dataUrl);
+      showToast('已触发下载（若浏览器不支持请直接长按上方图片保存）');
+    });
+    document.getElementById('btnSharePngNative').addEventListener('click', async () => {
+      if (!lastPngExport || !lastPngExport.blob) return;
+      try {
+        const file = new File([lastPngExport.blob], lastPngExport.filename, { type: 'image/png' });
+        await navigator.share({ files: [file], title: activeChar().name || '异界人物档案卡' });
+      } catch (e) {
+        // 用户取消分享
+      }
     });
     document.getElementById('btnExportJson').addEventListener('click', () => {
       const c = activeChar();
@@ -921,12 +1114,7 @@
 
     const btnMobileQuickPng = document.getElementById('btnMobileQuickPng');
     if (btnMobileQuickPng) {
-      btnMobileQuickPng.addEventListener('click', async () => {
-        showToast('正在绘制高清人物卡...');
-        const isParchment = document.body.classList.contains('theme-parchment');
-        await EXPORT.exportPngCard(activeChar(), isParchment);
-        showToast('🖼️ 高清人物卡 PNG 已生成并下载');
-      });
+      btnMobileQuickPng.addEventListener('click', handleExportPng);
     }
   }
 
@@ -936,6 +1124,7 @@
     loadRoster();
     bindEvents();
     syncFormFromActive();
+    checkFirstVisitGuide();
   }
 
   document.addEventListener('DOMContentLoaded', init);

@@ -7,7 +7,8 @@ window.ATELIER_EXPORT = (function () {
   }
 
   function joinTags(char, key) {
-    const arr = char.tags && char.tags[key] ? char.tags[key] : [];
+    const raw = char.tags && char.tags[key];
+    const arr = Array.isArray(raw) ? raw : (raw ? [raw] : []);
     return arr.join('、');
   }
 
@@ -467,12 +468,12 @@ window.ATELIER_EXPORT = (function () {
     ctx.textAlign = 'center';
     ctx.fillText('✦ 异界人物工坊 · Aether Atelier ✦', width / 2, totalHeight - 34);
 
-    // 触发下载
-    const link = document.createElement('a');
+    // 生成 Blob 与预览地址（避免手机浏览器拦截超长 dataURL 导致黑屏）
     const safeName = (char.name || 'character').replace(/[\\/:*?"<>|]/g, '_');
-    link.download = `${safeName}-人物档案卡.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
+    const filename = `${safeName}-人物档案卡.png`;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    const dataUrl = canvas.toDataURL('image/png');
+    return { blob, dataUrl, filename };
   }
 
   return {
